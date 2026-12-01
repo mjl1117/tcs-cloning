@@ -1,0 +1,132 @@
+# --- Python -----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# --- Virtual environments ---------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+tcs-env/
+.conda/
+.python-version
+
+# --- Testing / tooling ------------------------------------------------------
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# --- Editors / OS -----------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# --- Notebooks --------------------------------------------------------------
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+
+# =============================================================================
+# Project-specific: things that must never enter this history
+# =============================================================================
+
+# Tool output. Every run writes a build package; none of it is source.
+build/
+out/
+runs/
+*.gb
+primers.csv
+designs.csv
+lets.csv
+crossover_map.csv
+pcr_worklist.csv
+assembly_worklist.csv
+echo_picklist.csv
+cfps_plate.csv
+chimeras.faa
+qc_report.md
+
+# Lab-private chassis. data/chassis.json in the repo is a generic template;
+# a real chassis (plasmid-derived sequences, oligo numbering) is supplied at
+# runtime via --chassis and is deliberately ignored here.
+chassis.local.json
+chassis_private.json
+*.local.json
+
+# Plasmid maps and sequencing traces are never source.
+*.dna
+*.ape
+*.gbk
+*.ab1
+*.seq
+*.sbd
+
+# Upstream pipeline artefacts: HMMER tables, alignments, trees, structures.
+*.domtbl
+*.domtblout
+*.tbl
+*.hmm
+*.sto
+*.aln
+*.nwk
+*.tree
+*.pdb
+*.cif
+*.mmcif
+
+# Bulk sequence data. Small, curated FASTA/CSV fixtures under tests/ and
+# examples/ are force-added deliberately (see docs); nothing else.
+*.fa
+*.faa
+*.fna
+*.fasta
+*.fastq
+*.fq
+*.gz
+*.bz2
+*.zip
+*.tar
+!examples/*.csv
+!examples/expected/*
+!tests/fixtures/*
+
+# Workflow engines
+.snakemake/
+.nextflow/
+work/
+
+# Credentials. Nothing here should ever read one, but belt and braces.
+.env
+.env.*
+*.pem
+*.key
+secrets.*
+credentials.*

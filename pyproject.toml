@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tcschimera"
+version = "0.2.0"
+description = "Design chimeric two-component signalling constructs: HAMP-junction transfer, HAMP coordinate recovery, SOEing/Gibson primers and assembly plans"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+keywords = [
+    "synthetic-biology", "protein-engineering", "two-component-system",
+    "histidine-kinase", "chimera", "primer-design", "HAMP",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+# Upper bounds are deliberate: biopython 2.x will change the Bio.Align API this
+# package depends on. Exact versions the test suite is verified against are
+# pinned in requirements-lock.txt; install that for a reproducible environment.
+dependencies = [
+    "biopython>=1.81,<2",
+]
+
+[project.optional-dependencies]
+yaml = ["pyyaml>=6,<7"]
+test = ["pytest>=7,<9"]
+dev = ["pyyaml>=6,<7", "pytest>=7,<9"]
+
+[project.scripts]
+tcschimera = "tcschimera.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/mjl1117/tcschimera"
+Issues = "https://github.com/mjl1117/tcschimera/issues"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tcschimera = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The suite is offline by default. Tests that touch UniProt are marked
+# `network` and deselected here; run them with `pytest -m network`.
+addopts = "-q -m 'not network'"
+markers = [
+    "network: hits the UniProt REST API (deselected by default)",
+]

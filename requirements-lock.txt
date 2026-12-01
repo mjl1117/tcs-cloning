@@ -1,0 +1,11 @@
+# Exact versions the test suite has been verified against.
+#
+#   pip install -r requirements-lock.txt
+#   pip install -e . --no-deps
+#
+# pyproject.toml carries the permissive ranges a library should declare; this
+# file is for reproducing a known-good environment. Verified on Python 3.14.3
+# (macOS/arm64), 108 tests, 1 xfail.
+biopython==1.86
+pytest==9.0.2
+PyYAML==6.0.3
