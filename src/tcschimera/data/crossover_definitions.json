@@ -1,0 +1,315 @@
+{
+ "schema_version": "1.0",
+ "note": "Crossover point k = alignment column in a reference-numbered MSA. The REC/N-terminal parent contributes residues 1..(residue aligned to column k); the DBD/C-terminal parent contributes (residue aligned to column k+1)..C-terminus. Verified against Tabor SI Supplementary Table 31: OmpR(1-137)+CcaR(127-234) at crossover 137, and NarL(1-159)+YdfI(153-213) at crossover 159.",
+ "response_regulator": {
+  "NarL_FixJ": {
+   "reference": {
+    "name": "NarL",
+    "uniprot": "P0AF28",
+    "organism": "Escherichia coli K-12",
+    "length": 216,
+    "numbering": "E. coli NarL residue number == alignment column (NarL is ungapped at N-term in Suppl. Fig. 8)"
+   },
+   "source": "Schmidl SR et al., Nat Chem Biol 15:690-698 (2019), Suppl. Table 5 (Fig. 3 raw data), Suppl. Fig. 8",
+   "scan_context": "NarX-NarL chimeric RR, 5 mM nitrate vs 0, fold change >=1.5 in all 3 replicates",
+   "tested": {
+    "112": 1.03,
+    "114": 1.1,
+    "117": 1.19,
+    "120": 2.29,
+    "122": 2.25,
+    "126": 1.62,
+    "129": 2.98,
+    "131": 2.64,
+    "134": 2.24,
+    "154": 2.65,
+    "159": 5.64
+   },
+   "functional": [
+    120,
+    122,
+    126,
+    129,
+    131,
+    134,
+    154,
+    159
+   ],
+   "nonfunctional": [
+    112,
+    114,
+    117
+   ],
+   "recommended": [
+    159,
+    131,
+    126,
+    129
+   ],
+   "recommended_rationale": "159 gave the largest dynamic range in the NarX-NarL scan (5.6x) and was the only crossover functional with both LiaR and UhpA DBD donors (Suppl. Tables 6-7); 131 was used for the genome-integrated NarL(REC)-YdfI(DBD) sensor in Fig. 5.",
+   "domain_landmarks": {
+    "REC": [
+     1,
+     120
+    ],
+    "alpha5_linker": [
+     121,
+     146
+    ],
+    "DBD_GerE": [
+     147,
+     216
+    ]
+   }
+  },
+  "OmpR_PhoB": {
+   "reference": {
+    "name": "OmpR",
+    "uniprot": "P0AA16",
+    "organism": "Escherichia coli K-12",
+    "length": 239,
+    "numbering": "E. coli OmpR residue number == alignment column"
+   },
+   "source": "Schmidl SR et al., Nat Chem Biol 15:690-698 (2019), Suppl. Table 1 (Fig. 1 raw data), Suppl. Fig. 3",
+   "scan_context": "Cph8-OmpR chimeric RR, dark vs 650 nm red light, fold change >=1.5 in all 3 replicates",
+   "functional": [
+    110,
+    113,
+    118,
+    122,
+    137,
+    138,
+    139,
+    140,
+    142,
+    150
+   ],
+   "nonfunctional": [
+    50,
+    56,
+    62,
+    71,
+    77,
+    83,
+    87,
+    91,
+    95,
+    97,
+    105,
+    107,
+    108,
+    109,
+    116,
+    143,
+    144,
+    146,
+    147,
+    148,
+    152,
+    153,
+    154,
+    155,
+    156,
+    158,
+    159,
+    160,
+    162
+   ],
+   "recommended": [
+    137,
+    138,
+    139,
+    122
+   ],
+   "recommended_rationale": "137-139 gave 8-14x dynamic range in the Cph8-OmpR scan and 137 transferred to TorS-TorR and to four of five DBD donors (Suppl. Tables 2-3); 122 is the second crossover the paper carried forward but failed for 3/5 DBD donors.",
+   "domain_landmarks": {
+    "REC": [
+     1,
+     120
+    ],
+    "alpha5_linker": [
+     121,
+     135
+    ],
+    "DBD_wHTH": [
+     136,
+     239
+    ]
+   }
+  }
+ },
+ "histidine_kinase": {
+  "HAMP_AS2": {
+   "reference": {
+    "name": "NarX",
+    "uniprot": "P0AFA2",
+    "organism": "Escherichia coli K-12",
+    "length": 598
+   },
+   "source": "Peruzzi JA et al., PNAS 120:e2218610120 (2023), Fig. 4B",
+   "definition": "Crossover inside the HAMP domain: the sensing parent contributes its N-terminal TM helices, periplasmic sensing domain and the first half of HAMP up to and including the residue aligned to NarX Asn218; the kinase parent contributes from the residue aligned to NarX Met219 (DHp + CA) to its C-terminus.",
+   "anchor_motif": {
+    "regex": "N[A-Z][ML]",
+    "reference_positions": [
+     217,
+     218,
+     219
+    ],
+    "reference_peptide": "MLGTALNNMSAELAESY",
+    "reference_peptide_span": [
+     211,
+     227
+    ],
+    "conserved_column": 217,
+    "comment": "Asn217 is the fully conserved column (asterisk) in Peruzzi Fig. 4B; the red cross-over arrow sits over the third column of the boxed N-x-(M/L) motif, i.e. the junction falls immediately N-terminal of NarX Met219."
+   },
+   "crossover_after_reference_residue": 218,
+   "validated_donors": [
+    {
+     "donor": "NrsS",
+     "ligand": "nickel(II)",
+     "result": "functional",
+     "fold_change_best": 3.5,
+     "membrane": "POPC"
+    },
+    {
+     "donor": "RssA",
+     "ligand": "iron(III)",
+     "result": "weak",
+     "fold_change_best": 1.8,
+     "membrane": "DOPC"
+    },
+    {
+     "donor": "VanS",
+     "ligand": "vancomycin",
+     "result": "nonfunctional",
+     "fold_change_best": 0.9,
+     "note": "constitutively high luminescence; likely locked on"
+    },
+    {
+     "donor": "CusS",
+     "ligand": "copper(II)",
+     "result": "reported as engineered; no fold-change panel shown"
+    }
+   ],
+   "domain_landmarks_narx": {
+    "TM1": [
+     13,
+     33
+    ],
+    "periplasmic_sensor": [
+     34,
+     164
+    ],
+    "TM2": [
+     165,
+     185
+    ],
+    "HAMP": [
+     176,
+     228
+    ],
+    "DHp_HisKA": [
+     399,
+     465
+    ],
+    "CA_HATPase": [
+     500,
+     598
+    ],
+    "phospho_His": 399
+   }
+  }
+ },
+ "published_fusions": [
+  {
+   "name": "OmpR(REC)-CcaR(DBD) 137",
+   "rec_parent": "OmpR",
+   "rec_range": [
+    1,
+    137
+   ],
+   "dbd_parent": "CcaR",
+   "dbd_range": [
+    127,
+    234
+   ],
+   "crossover": 137,
+   "family": "OmpR_PhoB",
+   "source": "Suppl. Table 31 (pTXB1-OmpR:CcaR)"
+  },
+  {
+   "name": "NarL(REC)-YdfI(DBD) 159",
+   "rec_parent": "NarL",
+   "rec_range": [
+    1,
+    159
+   ],
+   "dbd_parent": "YdfI",
+   "dbd_range": [
+    153,
+    213
+   ],
+   "crossover": 159,
+   "family": "NarL_FixJ",
+   "source": "Suppl. Table 31 (pTXB1-NaRL:YdfI)"
+  }
+ ],
+ "dbd_swap_outcomes": {
+  "NarL_REC": {
+   "LiaR": {
+    "126": 7.6,
+    "129": 1.4,
+    "131": 1.8,
+    "159": 111.9
+   },
+   "UhpA": {
+    "126": 1.1,
+    "129": 1.0,
+    "131": 1.0,
+    "159": 7.6
+   }
+  },
+  "UhpA_REC_note": "Suppl. Table 7 (Fig. 4c): YdfI DBD functional at 126/129/131/159; LiaR and NarL DBDs not.",
+  "OmpR_REC": {
+   "PsdR": {
+    "122": 2.1,
+    "137": 1.7
+   },
+   "YxdJ": {
+    "122": 1.4,
+    "137": 2.0
+   },
+   "BceR": {
+    "122": 1.2,
+    "137": 1.0
+   },
+   "ManR": {
+    "122": 2.3,
+    "137": 1.2
+   }
+  },
+  "TorR_REC": {
+   "CcaR": {
+    "122": 1.1,
+    "137": 4.5
+   },
+   "PsdR": {
+    "122": 1.1,
+    "137": 22.1
+   },
+   "YxdJ": {
+    "122": 1.1,
+    "137": 3.9
+   },
+   "BceR": {
+    "122": 1.1,
+    "137": 1.3
+   },
+   "ManR": {
+    "122": 1.0,
+    "137": 0.8
+   }
+  }
+ }
+}

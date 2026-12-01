@@ -1,0 +1,70 @@
+{
+ "schema_version": "2.0",
+ "_synthetic": true,
+ "_note": "SYNTHETIC DEFAULT CHASSIS. These sequences are not real constructs and must not be ordered. They exist so the tool, its tests and the worked example run out of the box. Supply your own chassis with --chassis my_chassis.json (see docs/chassis.md); only the T7 promoter consensus is genuine published sequence.",
+ "_generator": "scripts/make_chassis.py, random.Random(20260330)",
+ "expression_cassettes": {
+  "T7_CFPS_synthetic": {
+   "description": "Synthetic T7 cell-free expression cassette: T7 promoter, 5' UTR with a consensus RBS, insert slot, synthetic terminator. Stand-in for a real T7-based cell-free expression vector.",
+   "source_plasmid": "synthetic (no physical plasmid)",
+   "utr_5p": "TAATACGACTCACTATAGACGTACCAGATGTCGATCGCTGCGGGCGGCCAAAGTCTAGGAGGTGGCAGTGCACG",
+   "term_3p": "ATAAAGTTCTTCGAGCTCGTTAACGCTACAGCAGCGGGTCACGATTAATTGCAAGCCCACGCGTAACTTCACAATAACAATTTTACTTGCAAACTATGTTTAATCCCCGGCTGGGTAAACTCGTAGCACACGGGCCAGGGTCAACTTGCA",
+   "atg_supplied_by": "insert",
+   "host": "T7 RNAP, E. coli extract"
+  }
+ },
+ "reporter_cassette": {
+  "reporter_synthetic": {
+   "description": "Synthetic reporter cassette: output promoter slot, spacer/hairpin, RBS, a synthetic reporter ORF standing in for a fluorescent protein, terminator.",
+   "source_plasmid": "synthetic (no physical plasmid)",
+   "spacer_hairpin": "ACAGTCACCACTGGAAGGATACAGACGTGTTAGAGACCTAC",
+   "rbs": "GGATCTAGGAGGAAGGATCT",
+   "reporter_cds": "ATGCCATCATCTGCCTGCCCATCGTACGTGCGCGCCATCTATTTCAAAAGGGGGGTCACAAACACTCTCAGTCAGAATCCTCGCCTAGGCGGTTGCAGATCCACAGAGCATTGCAATGTATATGCACGCTGGCGACCAAAGTGGCCGAAAAGAAAAGCCTCAATGATCAATTTCGAGAGCAAATATATATCCTTCAAACGAGATCTAGGGTATGCGAAGACCGAGGATAAGGATGCATTCGTACAAGGTTCATTCGTAGACCGCGTAGGTCGGACTCCCCATGTACCCCTAAATGAATCAGCTCCGCCGAAAGTAGATTGTGATCGTAAAGTGGTGACACATCCTGGCAGGATTTCGTGT",
+   "terminator": "ACCGGGCAACTGTCTTAGCTTCCTGCTCTGTTTGTAACCATCCTGCAACTTAAGAGGCAGTTGTAGTTTTCACGCGGGTAGAGATATACGAGGGATCGGGGTTGTATCAGTTGTGACTCTACGATTGTTACATAGGTATCTTGAAAGAGTCCCCCTCCGGCCCATCGCCTGACATTCGTGTCATGCTTGGATTTCTTATC",
+   "promoter_slot_coords": [
+    1,
+    120
+   ],
+   "_substitute": "Replace reporter_cds with your actual reporter CDS (e.g. sfGFP)."
+  }
+ },
+ "output_promoters": {
+  "PydfJ": {
+   "seq": "GCAGATCGGAAAAAATAGAGCAACGCAGTTTGGTTTATTAAGAATTAGTGACATCGACATAGCGCGGCATGAATCACCTCGTTCACGTCCTGTAGTTTGACAAAAATGCGTGATC",
+   "cognate_rr": "YdfI",
+   "family": "NarL_FixJ",
+   "organism": "Bacillus subtilis",
+   "source": "SYNTHETIC PLACEHOLDER \u2014 substitute the real ydfJ promoter",
+   "plasmid": ""
+  },
+  "PphoA": {
+   "seq": "GCAGTCTCTAGTCCTTCGAACATTTATAGTTTTATGCTTTATCGTACTTGCTTATTAACTGTTAAGCCATACTACATTTGACTG",
+   "cognate_rr": "PhoB",
+   "family": "OmpR_PhoB",
+   "organism": "Escherichia coli",
+   "source": "SYNTHETIC PLACEHOLDER \u2014 substitute the real phoA promoter",
+   "plasmid": ""
+  },
+  "PliaI": {
+   "seq": "AGTCGACACATAATAAGTTGTCAGTGAGCGCAACTTTGTATTGGACCAATTCCTAATCCTAGTCCGGTAATCGGAGCACTTAAACTCACACTATGGCAAAAACTCGTGGTGTAGGAAAGCA",
+   "cognate_rr": "LiaR",
+   "family": "NarL_FixJ",
+   "organism": "Bacillus subtilis",
+   "source": "SYNTHETIC PLACEHOLDER \u2014 substitute the real liaI promoter",
+   "plasmid": ""
+  },
+  "PdcuS": {
+   "seq": "ACTTCATAGCGTCTCCCTACTTTGACTTAATCATTATCAGTTTATACATGCCCGCACAAATATACACCGACGGGAAG",
+   "cognate_rr": "NarL",
+   "family": "NarL_FixJ",
+   "organism": "Escherichia coli",
+   "source": "SYNTHETIC PLACEHOLDER \u2014 substitute the real dcuS promoter",
+   "plasmid": ""
+  }
+ },
+ "amplification_handles": {
+  "description": "Universal handles appended to the outermost primers so any finished linear expression template can be re-amplified with one primer pair. Synthetic; substitute handles that are absent from your own templates.",
+  "fwd": "TCATCGTAAAAGTTGATGCA",
+  "rev": "CACCCGCACTCCGCATTGAG"
+ }
+}
