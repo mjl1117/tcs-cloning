@@ -5,8 +5,20 @@ Junction definitions are pinned from published data (see
 Schmidl et al., Nat Chem Biol 15:690 (2019), and the mid-HAMP sensor-kinase
 crossover from Peruzzi et al., PNAS 120:e2218610120 (2023).
 
-The junction call is the part that can be wrong. Read the flags on every call
-before ordering anything.
+Two entry points, and the choice between them matters:
+
+``design`` (library modes)
+    :func:`tcschimera.chimera.enumerate_designs` builds a combinatorial library
+    from a fixed chassis. Use it when the chassis is fixed and you want the
+    matrix.
+``pairs`` (explicit pairings)
+    :func:`tcschimera.pairs.design_pairs` takes the pairs as given. Use it when
+    the pairing is already decided — a library mode expects cognate regulators
+    and will invent designs you did not ask for.
+
+The junction call is the part that can be wrong. Supply HAMP coordinates
+wherever you have them (:mod:`tcschimera.hamp`), and read the flags before
+ordering anything.
 """
 __version__ = "0.2.0"
 
@@ -14,11 +26,17 @@ from . import (  # noqa: F401
     assembly,
     chimera,
     codon,
+    concordance,
     crossovers,
+    hamp,
+    pairs,
     parts,
+    register,
     report,
     soe,
 )
 
-__all__ = ["assembly", "chimera", "codon", "crossovers", "parts", "report",
-           "soe", "__version__"]
+__all__ = [
+    "assembly", "chimera", "codon", "concordance", "crossovers", "hamp",
+    "pairs", "parts", "register", "report", "soe", "__version__",
+]
