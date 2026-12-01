@@ -1,0 +1,61 @@
+# Worked example for the LIBRARY modes: CusS copper sensing, relayed through two
+# mined kinase/regulator pairs, read out on the available output promoters.
+#
+#   tcschimera design --parts examples/example_parts.csv \
+#                     --config examples/config_demo.yaml --out build/
+#
+# For an already-decided set of pairings use pairs.design_pairs() instead — see
+# examples/worked_example.py. A library mode expects cognate regulators and will
+# enumerate designs you did not ask for.
+
+run:
+  name: "CusS sensing x relay x DBD swap"
+  mode: full                    # dbd-swap | relay-swap | full
+
+parts:
+  path: examples/example_parts.csv
+  strict: false
+  column_map: {}                # e.g. {locus_tag: part_id, pfam_hamp_start: hamp_start}
+
+chassis:
+  # path: my_chassis.json       # UNSET means the packaged SYNTHETIC chassis is
+                                # used and its sequences must not be ordered.
+                                # See docs/chassis.md.
+  sk: CusS                      # kinase providing the DHp/CA half in dbd-swap mode
+  rr: NarL                      # regulator providing the receiver domain
+  sensor_donor: CusS            # sensing module (periplasmic + TM + HAMP AS1)
+  cassette: null                # null resolves automatically when unambiguous
+  reporter: null
+  default_promoter: PdcuS       # reporter promoter when a design has no cognate
+
+crossovers:
+  rr_columns: [131, 159]        # alignment columns; null -> the recommended set
+  which: recommended
+
+library:
+  dbd_donors: [YdfI, LiaR]
+  relay_pairs:
+    - {kinase: LiaS, rr: LiaR, column: 159}
+    - {kinase: YdfH, rr: YdfI, column: 159}
+
+codon:
+  forbidden_sites: [BsaI, BsmBI, BbsI, SapI, NdeI, XhoI, SalI, BamHI, EcoRI]
+  max_homopolymer: 6
+
+primers:
+  # Override these to continue an existing oligo numbering scheme, e.g.
+  # prefix: MJLo / start_index: 36 to carry on from an existing plate.
+  prefix: DEMO
+  start_index: 1
+  anneal_tm: 60.0
+  overlap_tm: 48.0
+
+assembly:
+  method: soe                   # soe | gibson
+  plate_format: 96
+  reaction_ul: 20.0
+
+cfps:
+  sk_nM: 5.0
+  rr_nM: 5.0
+  reporter_nM: 5.0

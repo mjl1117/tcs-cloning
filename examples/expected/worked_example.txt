@@ -1,0 +1,43 @@
+
+1. Parts table
+--------------
+20 parts loaded (8 sensor kinases), 0 errors, 0 warnings
+HAMP coordinates available for 8/8 kinases
+
+2. Mid-HAMP junction calls
+--------------------------
+kinase     len  no annot  annotated  flag (annotated)
+NarX       598       218        218  -
+UhpB       500       259        288  junction-extrapolated;no-HAMP-Nx(M/L/I/V)-motif-within-12aa
+LiaS       360       116        116  -
+YdfH       407       199        161  no-HAMP-Nx(M/L/I/V)-motif-within-5aa
+CusS       480       250        250  -
+VanS       384       136        136  no-DHp-H-box-found
+DcuS       543       346        249  no-DHp-H-box-found;no-HAMP-Nx(M/L/I/V)-motif-within-5aa
+PhoQ       486       256        256  no-DHp-H-box-found
+
+Annotations moved the junction on 3/8 kinases: UhpB, YdfH, DcuS
+Unflagged (trust these) 3/8: NarX, LiaS, CusS
+Flagged calls are not failures — inspect them by hand. `no-HAMP-Nx(M/L/I/V)-motif` is the flag that matters most.
+
+3. SOEing primers for two explicit pairs
+----------------------------------------
+CHI_CusS_LiaS: CusS + LiaS junction=250 protein=494 aa cds=1482 bp fragments=2 primers=4
+  product_contains_cds=True  flags=-
+CHI_NarX_YdfH: NarX + YdfH junction=218 protein=464 aa cds=1392 bp fragments=2 primers=4
+  product_contains_cds=True  flags=no-HAMP-Nx(M/L/I/V)-motif-within-5aa
+
+oligo    dir fragment            len    Tm sequence
+DEMO001  F   CusS_1-250aa         62  61.0 TCGCTGCGGGCGGCCAAAGTCTAGGAGGTGGCAGTGCACGATGGTGAGCAAACCGTTTCAGC
+DEMO002  R   CusS_1-250aa         40  61.1 TTCCACGCGTTTCGCCATGTGGTTAAAGCTCAGCACCAGC
+DEMO003  F   LiaS_117-360aa       37  61.6 GTGCTGAGCTTTAACCACATGGCGAAACGCGTGGAAC
+DEMO004  R   LiaS_117-360aa       68  60.5 GACCCGCTGCTGTAGCGTTAACGAGCTCGAAGAACTTTATTTAATCAATAATGCTGCTATCGCGTTCG
+DEMO005  F   NarX_1-218aa         60  60.6 TCGCTGCGGGCGGCCAAAGTCTAGGAGGTGGCAGTGCACGATGCTGAAACGCTGCCTGAG
+DEMO006  R   NarX_1-218aa         36  62.6 CGCCGCATAGGTAATAATGTTGTTCAGCGCGGTGCC
+DEMO007  F   YdfH_162-407aa       46  60.4 GGCACCGCGCTGAACAACATTATTACCTATGCGGCGACCTTTTTTG
+DEMO008  R   YdfH_162-407aa       64  60.1 GACCCGCTGCTGTAGCGTTAACGAGCTCGAAGAACTTTATTTATTCATCCTGCATTTCGCCCTG
+
+Verdict
+-------
+OK — 8 oligos for 2 chimeras; every simulated product contains its intended CDS.
+NOTE: primer tails come from the SYNTHETIC default chassis. Pass your own chassis before ordering (docs/chassis.md).
