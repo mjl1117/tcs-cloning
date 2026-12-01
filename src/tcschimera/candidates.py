@@ -6,35 +6,48 @@ is answered by cheap, junction-local comparisons, not by the alignment transfer
 in :func:`tcschimera.crossovers.map_sk_crossover` — which is the right tool for
 placing a junction precisely on a parent you have already chosen.
 
-Why the junction-centred window
--------------------------------
+Why the junction-centred window, and how wide
+---------------------------------------------
 Identity over the full Pfam HAMP hit is a poor comparison. PF00672 begins at
 TM2, placing its ``ali_from`` some 30-40 residues upstream of the AS-1
 junction, so a full-hit identity mixes TM2 sequence diversity into what is
-meant to measure AS-1 conservation. Restricting the comparison to a window
-around the junction is the right shape of fix.
+meant to measure AS-1 conservation. Restricting to a window around the
+junction is the right fix — but the width matters more than the idea.
 
-How well it actually discriminates is **not established**, and the figure an
-earlier version of this screen cited for it does not reproduce. That version
-stated NarX/CusS at ~27% on the full HAMP hit and ~50% on a junction-centred
-window. Measured here on the mapper's junctions, NarX/CusS reaches 23.1% at
-its best window half-width (6 residues) and 18.3% at the default 25 — below
-the figure quoted for the full hit, not above it. Two independent
-implementations of the identity calculation agree on that number.
+Measured on 509 mined kinases, labelling cross-gene pairs in
+``{narX} x {cusS, rssA, vanS}`` as compatible after Peruzzi et al. (136 pairs,
+2,500 background cross-gene pairs, labels from DIAMOND best-hit gene names):
 
-Worse for the metric, at the default window the two Peruzzi ground-truth pairs
-available in the shipped example table (NarX/CusS, NarX/VanS) average 17.0%
-against 16.0% for every other pair in that table — no separation — and
-NarX/PhoQ, which is not a published partner, scores at or above both at most
-widths. The widths that do separate them (4-6 residues, a gap of +7 to +9) are
-too short to carry alignment signal and rest on n=2.
+=========================  =====  ==============  ==============================
+metric                       AUC  95% CI          verdict
+=========================  =====  ==============  ==============================
+``motif_score``            0.668  [0.630, 0.705]  above chance
+``seam_fraction``          0.596  [0.557, 0.634]  above chance
+``junction_identity`` w=10 0.570  [0.528, 0.615]  above chance
+``junction_identity`` w=25 0.490  [0.447, 0.531]  not distinguishable
+=========================  =====  ==============  ==============================
 
-So ``junction_identity`` is kept as a cheap pre-filter, because some locality
-restriction is clearly right, but it is **not** validated as a predictor of
-compatibility and no claim is made here that it is. Establishing that needs
-the full mined set with labelled partners, not an eight-protein example. Treat
-the threshold as a knob for controlling how many pairs reach structure
-prediction, not as evidence about any individual pair.
+A half-width of 25, which an earlier version of this screen used, discards the
+signal entirely; it keeps falling with width (0.442 at w=35, below chance).
+The mechanism is visible in the data: junction-window identity correlates with
+sensor-domain identity at +0.42 at w=10, rising to +0.53 at w=35, so a wide
+window is partly re-measuring overall homology — which works *against* the
+screen, since a useful partner is by definition divergent in its sensor. Hence
+:data:`WINDOW` defaults to 10.
+
+Two things this is not. It is not a strong predictor: AUC 0.57 is weak, and
+even the best metric here reaches only 0.67. And the figure the earlier screen
+cited for the window — NarX/CusS at ~50%, against 27% for the full HAMP hit —
+does not reproduce; it measures 26.1% at w=10 by two independent
+implementations of the identity calculation, which agree.
+
+Caveats on the validation, which matter for how much weight it carries: the
+labels are proxies, since a *narX homologue* from another organism is not
+E. coli NarX; the 136 positive pairs derive from only three published chimeras
+and so are not independent observations, which means the confidence interval
+understates the biological uncertainty; and 73% of junction calls over real
+mined proteins carried a flag. Treat the threshold as a knob for how many
+pairs reach structure prediction, informed by but not justified by this.
 
 What is deliberately not here
 -----------------------------
@@ -70,7 +83,11 @@ _POS5 = frozenset("LIVF")
 #: Defaults. ``WINDOW`` is residues either side of the junction compared;
 #: ``PAD`` how far past the annotated HAMP start the motif is sought;
 #: ``BACK`` how far before it, to absorb HMMER boundary jitter.
-WINDOW = 25
+#:
+#: ``WINDOW`` is 10, not the 25 an earlier screen used, because 25 puts
+#: ``junction_identity`` at chance (AUC 0.490, CI [0.447, 0.531]) while 10 is
+#: weakly informative (0.570, CI [0.528, 0.615]). See the module docstring.
+WINDOW = 10
 PAD = 60
 BACK = 6
 IDENTITY_THRESHOLD = 35.0
@@ -324,12 +341,28 @@ def find_pairs(seqs: dict[str, str], junctions: dict[str, Junction],
 
 
 def rank(pairs: Iterable[Pair]) -> list[Pair]:
-    """Rank candidates best-first.
+    """Rank candidates best-first, strongest measured signal first.
 
-    Order: seam compatibility, then motif score, then junction identity. Each
-    is evidence about the junction itself. Nothing here ranks on a quantity
-    that has not been shown to carry signal — which is why the former
-    ``phase_match`` tier, measured at chance, is absent.
+    Order is ``motif_score``, then ``seam_fraction``, then
+    ``junction_identity`` — which is the order of their measured AUC against
+    published partners (0.668, 0.596, 0.570; see the module docstring), not an
+    order chosen by intuition. ``motif_score`` leads because it directly reads
+    the published AS-1 consensus, and it discriminates best.
+
+    Nothing here ranks on a quantity not shown to beat chance. That is why the
+    former ``phase_match`` tier is gone: it measured 14.23% against a 14.29%
+    expectation and yet outranked motif score, so it was choosing which
+    candidates reached structure prediction at random.
+
+    ``seam_fraction`` is used rather than the boolean ``seam_compatible``
+    because thresholding it at 0.6 throws away ordering information for no
+    measured gain (AUC 0.591 boolean vs 0.596 continuous).
     """
-    return sorted(pairs, key=lambda p: (p.seam_compatible, p.motif_score,
-                                        p.junction_identity), reverse=True)
+    def key(p: Pair) -> tuple[float, float, float]:
+        # seam_fraction is NaN when no core position was comparable. Every NaN
+        # comparison is False, so leaving it in the key makes the sort order
+        # depend on input order; map it below any real value instead.
+        seam = p.seam_fraction if p.seam_fraction == p.seam_fraction else -1.0
+        return (float(p.motif_score), seam, p.junction_identity)
+
+    return sorted(pairs, key=key, reverse=True)

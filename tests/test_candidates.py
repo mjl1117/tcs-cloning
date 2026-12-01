@@ -176,13 +176,45 @@ def test_phase_match_is_not_a_reported_field():
     assert not any("phase" in f for f in candidates.Pair.__dataclass_fields__)
 
 
-def test_rank_orders_by_seam_then_motif_then_identity():
-    mk = lambda seam, motif, jid: candidates.Pair(
+def _pair(motif=0, seam=0.0, jid=0.0):
+    return candidates.Pair(
         acceptor="a", donor="b", junction_acceptor=1, junction_donor=1,
         junction_identity=jid, sensor_identity=0.0, motif_score=motif,
-        seam_fraction=1.0, seam_compatible=seam)
-    worst, mid, best = mk(False, 10, 99.0), mk(True, 2, 10.0), mk(True, 9, 50.0)
-    assert candidates.rank([worst, mid, best]) == [best, mid, worst]
+        seam_fraction=seam, seam_compatible=seam >= 0.6)
+
+
+def test_rank_puts_motif_score_first():
+    """Ranking follows measured AUC: motif_score 0.668 > seam 0.596 >
+    junction_identity 0.570. A high identity must not outrank a strong motif."""
+    strong_motif = _pair(motif=9, seam=0.1, jid=10.0)
+    high_identity = _pair(motif=2, seam=1.0, jid=99.0)
+    assert candidates.rank([high_identity, strong_motif])[0] is strong_motif
+
+
+def test_rank_uses_seam_before_identity():
+    better_seam = _pair(motif=5, seam=0.9, jid=10.0)
+    better_identity = _pair(motif=5, seam=0.2, jid=90.0)
+    assert candidates.rank([better_identity, better_seam])[0] is better_seam
+
+
+def test_rank_breaks_final_ties_on_identity():
+    lo, hi = _pair(motif=5, seam=0.5, jid=20.0), _pair(motif=5, seam=0.5, jid=60.0)
+    assert candidates.rank([lo, hi])[0] is hi
+
+
+def test_rank_is_stable_with_nan_seam():
+    """NaN compares False against everything, so a raw NaN in the sort key
+    makes the result depend on input order. NaN must sort below real values."""
+    nan = _pair(motif=5, seam=float("nan"), jid=99.0)
+    real = _pair(motif=5, seam=0.1, jid=1.0)
+    assert candidates.rank([nan, real]) == [real, nan]
+    assert candidates.rank([real, nan]) == [real, nan]
+
+
+def test_default_window_is_the_validated_one():
+    """w=25 put junction_identity at chance (AUC 0.490, CI [0.447, 0.531]);
+    w=10 is weakly informative (0.570, CI [0.528, 0.615])."""
+    assert candidates.WINDOW == 10
 
 
 def test_pair_as_dict_is_serialisable(sk_seqs, sk_annot):
