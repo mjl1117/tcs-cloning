@@ -1,0 +1,15 @@
+# hmmsearch --domtblout fixture for tests/test_hamp.py
+#
+# Hand-written, not a real scan. PROT_MULTI deliberately carries two accepted
+# HAMP hits whose "longest" and "best_score" winners differ, which is the whole
+# point: it pins the selection rule so a change to it fails a test instead of
+# silently moving junctions by ~200 residues.
+#
+#                                                                     --- full sequence --- -------------- this domain -------------   hmm coord   ali coord   env coord
+# target name        acc    tlen query name  acc        qlen   E-value  score  bias   #  of  c-Evalue  i-Evalue  score  bias hmmfrom hmm to alifrom ali to envfrom env to acc description
+PROT_MULTI           -       500 HAMP        PF00672.10   50   1.0e-20   60.0   0.1   1   2   1.0e-18   1.0e-17   40.0   0.1       1     50     100    150      98    152 0.95 -
+PROT_MULTI           -       500 HAMP        PF00672.10   50   1.0e-20   60.0   0.1   2   2   1.0e-19   1.0e-18   55.0   0.1       5     45     300    330     298    332 0.97 -
+PROT_SINGLE          -       420 HAMP        PF00672.10   50   3.0e-18   52.0   0.0   1   1   2.0e-17   4.0e-17   48.0   0.0       1     50     180    231     178    233 0.96 -
+PROT_SINGLE          -       420 HisKA       PF00512.20   65   4.0e-25   80.0   0.0   1   1   1.0e-24   2.0e-24   76.0   0.0       1     65     250    314     248    316 0.98 -
+PROT_VARIANT         -       610 HAMP_2      PF16360.5    48   7.0e-12   35.0   0.0   1   1   5.0e-11   9.0e-11   31.0   0.0       2     47     205    250     203    252 0.91 -
+PROT_NO_HAMP         -       300 Response_reg PF00072.24  110  1.0e-30   95.0   0.0   1   1   5.0e-30   8.0e-30   91.0   0.0       1    110       5    115       3    117 0.99 -
