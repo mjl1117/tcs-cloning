@@ -62,6 +62,23 @@ class Mapped:
     window_identity: float   # % identity in a +/-10 residue window around the junction
     flag: str = ""           # "" = clean
 
+    def __post_init__(self) -> None:
+        """Normalise numeric types leaking out of the aligner.
+
+        ``Bio.Align`` returns its aligned blocks as numpy arrays, so positions
+        derived from them arrive as ``numpy.int64``. Those compare and format
+        like ints but are not instances of ``int``, and ``json.dumps`` raises
+        ``TypeError`` on them — which turns a perfectly good junction call into
+        a crash the first time a caller serialises a report. Coerced once here
+        rather than at each of the several construction sites.
+        """
+        for field in ("query_residue", "next_query_residue"):
+            value = getattr(self, field)
+            if value is not None:
+                object.__setattr__(self, field, int(value))
+        for field in ("identity", "window_identity"):
+            object.__setattr__(self, field, float(getattr(self, field)))
+
     @property
     def ok(self) -> bool:
         return self.flag == ""

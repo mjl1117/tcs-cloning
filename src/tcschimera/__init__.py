@@ -24,6 +24,7 @@ __version__ = "0.2.0"
 
 from . import (  # noqa: F401
     assembly,
+    candidates,
     chimera,
     codon,
     concordance,
@@ -37,6 +38,6 @@ from . import (  # noqa: F401
 )
 
 __all__ = [
-    "assembly", "chimera", "codon", "concordance", "crossovers", "hamp",
-    "pairs", "parts", "register", "report", "soe", "__version__",
+    "assembly", "candidates", "chimera", "codon", "concordance", "crossovers",
+    "hamp", "pairs", "parts", "register", "report", "soe", "__version__",
 ]

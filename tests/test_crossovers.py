@@ -101,3 +101,27 @@ def test_crossover_sets_are_published_values():
     assert 159 in functional          # largest dynamic range in the published scan
     assert 112 in nonfunctional       # published negative control
     assert not set(functional) & set(nonfunctional)
+
+
+def test_mapped_positions_are_plain_ints_not_numpy(sk_seqs, parts_index):
+    """Regression. Bio.Align returns aligned blocks as numpy arrays, so
+    positions derived from them arrived as numpy.int64 — which formats like an
+    int, passes every comparison, and makes json.dumps raise TypeError the
+    first time a caller serialises a report row."""
+    import json
+    for pid in ("NarX", "CusS", "DcuS", "PhoQ"):
+        m = crossovers.map_sk_crossover(parts_index[pid])
+        if m.query_residue is not None:
+            assert type(m.query_residue) is int, (pid, type(m.query_residue))
+        if m.next_query_residue is not None:
+            assert type(m.next_query_residue) is int, pid
+        assert type(m.identity) is float
+        # the actual failure mode the coercion prevents
+        json.dumps({"junction": m.query_residue, "identity": m.identity})
+
+
+def test_rr_mapped_positions_are_plain_ints(parts_index):
+    import json
+    m = crossovers.map_rr_crossover(parts_index["NarL"], 159, "NarL_FixJ")
+    assert type(m.query_residue) is int
+    json.dumps({"j": m.query_residue, "id": m.identity})

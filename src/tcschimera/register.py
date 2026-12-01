@@ -125,3 +125,85 @@ def seam_compatible(reg_a: Register, junction_a: int,
     pb = reg_b.position_of(junction_b)
     offset = (pb - pa) % HEPTAD
     return offset == 0, offset
+
+
+# ---------------------------------------------------------------------------
+# AS-1 seam character comparison
+# ---------------------------------------------------------------------------
+#
+# This is the metric that replaced an earlier "phase match" computed as an
+# absolute residue number mod 7. That quantity is not a register: residue
+# numbering mod 7 only equals heptad position if the coil begins at residue 1.
+# Measured over 129,286 candidate pairs it matched at 14.23% against a 14.29%
+# uniform expectation — indistinguishable from chance — while outranking motif
+# score in the candidate sort, so it was selecting screened candidates at
+# random. What follows does not infer a phase at all. It reads the a/d
+# positions directly from the AS-1 helix, whose start the junction motif fixes
+# by construction, and compares the two parents' residue character there.
+
+#: Residues that pack into the a/d core of a coiled coil. Slightly wider than
+#: :data:`HYDROPHOBIC` because the HAMP bundle tolerates small and aromatic
+#: residues at these positions.
+SEAM_HYDROPHOBIC = frozenset("LIVAMF")
+
+#: a/d offsets from the junction within AS-1, for four heptads. The junction
+#: sits on position 2 of the N-x-(M/L/I/V) motif (this package's convention),
+#: so the motif's hydrophobic anchor is at +1 and the core repeats every 7.
+_SEAM_OFFSETS = tuple(sorted([1 + 7 * k for k in range(4)]
+                             + [4 + 7 * k for k in range(4)]))
+
+
+def seam_pattern(seq: str, junction: int) -> str:
+    """Character classes at the AS-1 a/d core positions, 3' of ``junction``.
+
+    ``junction`` is 1-based, in this package's convention (motif position 2).
+    Returns one character per core position: ``H`` hydrophobic, ``P`` polar or
+    charged, ``?`` beyond the end of the sequence.
+    """
+    out = []
+    for off in _SEAM_OFFSETS:
+        i = junction - 1 + off
+        if 0 <= i < len(seq):
+            out.append("H" if seq[i] in SEAM_HYDROPHOBIC else "P")
+        else:
+            out.append("?")
+    return "".join(out)
+
+
+@dataclass(frozen=True)
+class Seam:
+    """Comparison of two parents' AS-1 core character at their junctions."""
+
+    pattern_a: str
+    pattern_b: str
+    matched: int
+    compared: int
+    threshold: float = 0.6
+
+    @property
+    def fraction(self) -> float:
+        return self.matched / self.compared if self.compared else float("nan")
+
+    @property
+    def compatible(self) -> bool:
+        return self.compared > 0 and self.fraction >= self.threshold
+
+
+def seam_character_match(seq_a: str, junction_a: int, seq_b: str, junction_b: int,
+                         threshold: float = 0.6) -> Seam:
+    """Compare AS-1 core character between a sensor parent and a kinase parent.
+
+    HAMP forms a dynamic, asymmetric four-helix bundle, so a/d positions are
+    **not** required to be purely hydrophobic — a classical leucine-zipper seam
+    is the wrong expectation. What bears on whether a chimera's seam can pack
+    is that the two parents present the *same* character class at equivalent
+    core positions, so the junction environment is preserved across the fusion.
+
+    Returns a :class:`Seam`; positions past the end of either sequence are
+    excluded from both counts rather than scored as mismatches.
+    """
+    pa = seam_pattern(seq_a, junction_a)
+    pb = seam_pattern(seq_b, junction_b)
+    pairs = [(x, y) for x, y in zip(pa, pb) if "?" not in (x, y)]
+    matched = sum(1 for x, y in pairs if x == y)
+    return Seam(pa, pb, matched, len(pairs), threshold)
