@@ -3,23 +3,23 @@
 [![CI](https://github.com/mjl1117/tcschimera/actions/workflows/ci.yml/badge.svg)](https://github.com/mjl1117/tcschimera/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Bacteria sense their surroundings with two-component systems: one protein detects a signal, its partner switches genes on in response. Replace the detecting half and the pair becomes a sensor for a molecule of your choosing — provided you join the two halves at the right residue. Finding that residue is what this package is for.
+Bacteria sense their surroundings with two-component systems: one protein detects a signal, its partner switches genes on in response. Replacing the detecting half makes the pair a sensor for a different molecule, provided the two halves are joined at the right residue. This package locates that residue.
 
 Design chimeric two-component signalling constructs: transfer a published crossover point onto new parent proteins, then emit the SOEing/Gibson primers and assembly plan to build them.
 
-## Why this exists
+## Choosing the crossover residue
 
-Rewiring a two-component system means fusing the sensing half of one histidine kinase to the phosphorelay half of another. The hard part is not the cloning — it is deciding **where to cut**.
+Rewiring a two-component system means fusing the sensing half of one histidine kinase to the phosphorelay half of another. The cloning is routine. The difficulty is deciding where to cut.
 
 For response regulators the answer is tractable: the receiver/DNA-binding-domain crossover is an alignment column in a family reference, and transferring it onto a new regulator is a pairwise alignment.
 
-For sensor kinases it is not. The junction sits inside HAMP, a ~50-residue domain that is poorly conserved, and the DHp four-helix bundle downstream is a convincing decoy for an aligner. Place the junction wrong and you get a construct that expresses, folds, and does nothing — and you find out after the cloning, the expression and the assay.
+For sensor kinases it is harder. The junction sits inside HAMP, a ~50-residue domain that is poorly conserved, and the DHp four-helix bundle downstream is a convincing decoy for an aligner. A misplaced junction gives a construct that expresses, folds and does nothing, which only becomes apparent after the cloning, the expression and the assay.
 
 This package does three things about that:
 
-- **It transfers the junction rather than guessing it.** Both junction families are pinned to published, functionally validated crossover points, and both are regression-tested against sequences from the papers.
-- **It tells you when it is unsure.** Every uncertain placement carries a flag. Flags are the product, not an afterthought: a wrong call you were warned about costs review time, a wrong call you were not warned about costs a build.
-- **It checks its own output.** Every design's simulated overlap-extension product is verified to contain the intended coding sequence before any oligo reaches the order sheet.
+- **Junction transfer.** Both junction families are pinned to published, functionally validated crossover points, and both are regression-tested against sequences from the papers.
+- **Flagged uncertainty.** Every uncertain placement carries a flag. A flagged wrong call costs review time; an unflagged wrong call costs a build, so the flags are part of the output rather than a diagnostic aside.
+- **Output verification.** Every design's simulated overlap-extension product is checked for the intended coding sequence before any oligo reaches the order sheet.
 
 ## Install
 
@@ -53,7 +53,7 @@ WARNING: using the packaged SYNTHETIC chassis. Cassette, reporter and promoter s
 15 designs, 17 LETs, 50 oligos, 39 PCRs -> build
 ```
 
-That runs offline in under a second and writes 11 files to `build/`: the order sheet is `build/primers.csv`, the design matrix is `build/designs.csv`, and `build/qc_report.md` lists the library composition and every flagged junction transfer (11 of 46 on this input). The warning is not boilerplate — these oligos are built against the placeholder chassis and must not be ordered.
+That runs offline in under a second and writes 11 files to `build/`: the order sheet is `build/primers.csv`, the design matrix is `build/designs.csv`, and `build/qc_report.md` lists the library composition and every flagged junction transfer (11 of 46 on this input). These oligos are built against the placeholder chassis and must not be ordered.
 
 The two oligos that span a junction, from `build/primers.csv`:
 
@@ -109,13 +109,13 @@ Verdict
 OK — 8 oligos for 2 chimeras; every simulated product contains its intended CDS.
 ```
 
-Read that table before reading anything else in this README, because it is the whole argument:
+Three things in that table:
 
-- **NarX maps onto 218**, which is the published Asn218│Met219 boundary. The tool reproduces the paper it claims to follow.
+- **NarX maps onto 218**, the published Asn218│Met219 boundary, reproducing the paper the transfer is taken from.
 - **Supplying HAMP coordinates moved three of eight calls**, and on DcuS it moved by 97 residues (346 → 249). Without coordinates that construct would have been cut inside the DHp domain.
-- **Three of eight calls are unflagged.** The other five are not failures — they are the ones to inspect by hand. A tool that returned eight confident answers here would be lying about two of them.
+- **Three of eight calls are unflagged.** The other five are the ones to inspect by hand. Returning eight confident answers on this input would misrepresent two of them.
 
-## Supply HAMP coordinates. It is the highest-value thing you can do.
+## HAMP coordinates constrain the junction
 
 With annotated HAMP bounds the junction is constrained to the annotated domain; without them it falls back to H-box localisation plus a hydropathy scan, and flags every affected design.
 
@@ -130,9 +130,9 @@ hits, unresolved = hamp.fill_gaps(seqs, accession_of=acc, refseq_of=refseq)
 
 Coordinates are **never** transferred onto an unchecked sequence: the network lookups take a mandatory `expect_seq` and return nothing if the retrieved sequence differs. A HAMP annotation applied to the wrong isoform moves the junction by tens of residues and raises no flag at all.
 
-One knob, deliberately: `from_domtbl(..., select=...)`. A kinase can carry several HAMP hits, and `"longest"` (the default) and `"best_score"` pick different ones. Mixing the two rules within a project is the single easiest way to get silently inconsistent junctions, so the choice is explicit and tested.
+One option: `from_domtbl(..., select=...)`. A kinase can carry several HAMP hits, and `"longest"` (the default) and `"best_score"` pick different ones. Mixing the two rules within a project is the single easiest way to get silently inconsistent junctions, so the choice is explicit and tested.
 
-## Two entry points, and the difference matters
+## Two entry points: explicit pairs and library modes
 
 | | use when | call |
 |---|---|---|
@@ -153,7 +153,9 @@ result = pairs.design_pairs(
 assert result.ok, result.failures           # product_contains_cds on every row
 ```
 
-**`product_contains_cds=False` is a hard failure, not a warning.** It means the oligos would build something other than the chimera you designed.
+#### `product_contains_cds=False` is a hard failure
+
+It means the oligos would build something other than the chimera as designed.
 
 Library modes:
 
@@ -185,7 +187,7 @@ tcschimera check      --seqs hk_reps.faa --domtbl hamp.domtbl \
 
 ### The ranking is ordered by measured discrimination
 
-Candidates are ranked by `motif_score`, then `seam_fraction`, then `junction_identity` — in that order because that is the order of their measured AUC against published partners, not because it seemed sensible:
+Candidates are ranked by `motif_score`, then `seam_fraction`, then `junction_identity`. That is the order of their measured AUC against published partners:
 
 | metric | AUC | 95% CI |
 |---|---|---|
@@ -196,40 +198,40 @@ Candidates are ranked by `motif_score`, then `seam_fraction`, then `junction_ide
 
 Measured over 509 mined kinases, labelling cross-gene pairs in `{narX} × {cusS, rssA, vanS}` as compatible after Peruzzi et al.: 136 positive pairs against 2,500 background pairs, 2,000-resample bootstrap. Reproduce it with `scripts/validate_metrics.py`.
 
-**Read that table as weak evidence, not strong.** The best metric here reaches 0.67. The labels are proxies — a *narX homologue* from another organism is not E. coli NarX — and the 136 positives derive from only three published chimeras, so they aren't independent and the interval understates the biological uncertainty. Use the screen to decide what to spend structure prediction on, not to decide that any individual pair will work.
+The table is weak evidence. The best metric here reaches 0.67. The labels are proxies, since a *narX homologue* from another organism is not E. coli NarX, and the 136 positives derive from only three published chimeras, so they are not independent and the interval understates the biological uncertainty. The screen is suited to deciding what to spend structure prediction on. It does not establish that any individual pair will work.
 
-Two things are deliberately absent. A `phase_match` tier computed as `junction_position % 7`: an absolute residue number mod 7 is not a heptad register, and it measured 14.23% against a 14.29% chance expectation while outranking everything mechanistic. And a default window of 25, which puts `junction_identity` at chance; the default is 10.
+Two things are deliberately absent. A `phase_match` tier computed as `junction_position % 7`: an absolute residue number mod 7 does not give a heptad register, and it measured 14.23% against a 14.29% chance expectation while outranking every mechanistic metric. And a default window of 25, which puts `junction_identity` at chance; the default is 10.
 
 ### Structural confidence excludes the membrane
 
 `screen` reads AlphaFold pLDDT over the junction region and the kinase core only. AlphaFold assigns ~30–50 to membrane-embedded helices as a matter of course, so a global mean ranks transmembrane kinases by how much membrane they contain. The TM mean is reported and never consulted. A missing structure fails rather than passes, and a region whose bounds had to be estimated from the junction is flagged on the row — an estimated window can sit over the wrong residues while its mean still looks confident.
 
-Expect a high flag rate on real data. Over 4,161 mined kinases, 2,872 junctions were callable and 92% of those carried at least one flag. That is the tool being honest about poorly-annotated parents, not a malfunction.
+Expect a high flag rate on real data. Over 4,161 mined kinases, 2,872 junctions were callable and 92% of those carried at least one flag. The rate reflects how well the parents are annotated.
 
 Most of that 92% is annotation coverage rather than junction quality. Only 916 of those parents had a HAMP domain in the Pfam scan; the other 1,956 carry `no-HAMP-annotation`, which says the placement came from predicted membrane helices alone and could never have been clean. Among the 916 annotated parents the rate is 75%, and that is the number that reflects the caller. `check_junction_flag_rate` scores the annotated parents only, for the same reason — over the whole set it would fail a correct run on an unannotated input, where 100% flagged is the right answer.
 
 ## Where the junctions come from
 
-Nothing here is a guessed fusion point. Both families are pinned in `src/tcschimera/data/crossover_definitions.json` with their published evidence.
+Both families are pinned in `src/tcschimera/data/crossover_definitions.json` with their published evidence.
 
 **Response regulator — receiver/DBD crossover.** Alignment-column numbers in the family alignment of Schmidl et al., *Nat. Chem. Biol.* 15:690 (2019), [`10.1038/s41589-019-0286-6`](https://doi.org/10.1038/s41589-019-0286-6), with *E. coli* NarL as the ungapped reference for the NarL/FixJ family and OmpR for OmpR/PhoB. The N-terminal parent contributes *through* the crossover column; the C-terminal parent starts at the next one. Transferring column 160 onto *B. subtilis* YdfI reproduces the published NarL(1–159)–YdfI(153–213) boundary exactly, and that is a test.
 
 **Sensor kinase — mid-HAMP crossover.** The sensing module (periplasmic domain, both TM helices, HAMP AS1) comes from the input parent; AS2, the DHp and the CA domain come from the kinase parent. The junction is the NarX Asn218│Met219 boundary of Peruzzi et al., *PNAS* 120:e2218610120 (2023), [`10.1073/pnas.2218610120`](https://doi.org/10.1073/pnas.2218610120), Fig. 4B, anchored on the conserved HAMP `N-x-(M/L/I/V)` motif.
 
-### The junction convention, stated once
+### The junction convention
 
 Throughout this package, for a junction `J`:
 
 > the N-terminal parent contributes residues **1..J inclusive**, and the C-terminal parent contributes **J+1..end**.
 
-Pipelines that cut *before* the junction residue differ from this by exactly one residue. That is a convention difference, not a bug, but it must be subtracted deliberately — `concordance.detect_offset` finds it so it cannot be discovered later as a mysterious off-by-one.
+Pipelines that cut *before* the junction residue differ from this by exactly one residue. The difference is a convention, and it has to be subtracted deliberately; `concordance.detect_offset` measures it, so it surfaces up front rather than later as an unexplained off-by-one.
 
 ### Reading the flags
 
 | flag | what it means |
 |---|---|
-| `no-HAMP-Nx(M/L/I/V)-motif-within-Naa` | **the one that matters.** The motif anchor was not found near the aligned position. Inspect by hand. |
-| `junction-unmappable` | the mapper refused. An honest refusal, not a crash — handle `query_residue is None`. |
+| `no-HAMP-Nx(M/L/I/V)-motif-within-Naa` | **the highest-value flag.** The motif anchor was not found near the aligned position. Inspect by hand. |
+| `junction-unmappable` | the mapper refused. Handle `query_residue is None`; this is a refusal rather than a crash. |
 | `implausible-H-box` / `no-DHp-H-box-found` | the DHp anchor was discarded; placement relied on the remaining evidence. |
 | `junction-outside-annotated-HAMP` | the call fell outside the coordinates you supplied. |
 | `junction-extrapolated` | the column fell outside the aligned block and was extrapolated. |
@@ -238,7 +240,7 @@ Pipelines that cut *before* the junction residue differ from this by exactly one
 
 ## Scoring against an existing project
 
-If you have already built chimeras, "correct" means reproducing *your* calls, not the published fusions. `concordance` infers the junction each built chimera actually used — from sequence, without assuming the numbering matches — and reports four counts separately:
+For a project that has already built chimeras, correctness means reproducing that project's own calls rather than the published fusions. `concordance` infers the junction each built chimera actually used — from sequence, without assuming the numbering matches — and reports four counts separately:
 
 | count | meaning |
 |---|---|
@@ -247,7 +249,7 @@ If you have already built chimeras, "correct" means reproducing *your* calls, no
 | `silent_error` | wrong with no flag — **the only count that is a defect** |
 | `unplaced` | the mapper refused |
 
-These are never collapsed into one accuracy figure, because a tool with more flagged errors and fewer silent ones is strictly better than one with higher raw accuracy and silent failures.
+These are never collapsed into one accuracy figure. Flagged errors and silent errors have different costs, and a single accuracy number hides the ratio between them.
 
 ```python
 from tcschimera import concordance
@@ -255,15 +257,17 @@ bare, annotated = concordance.compare_arms(manifest, seqs, coords)
 print(bare.summary()); print(annotated.summary())
 ```
 
-**What counts as a match.** Exact agreement after offset correction, widened only by the slide a seam measurably permits — never by a flat tolerance. Where two parents agree on the residues either side of a junction, several placements describe the same molecule and the boundary is not a fact about the construct, so a disagreement within that measured window is credited. The window is *directional* (a seam that can only slide later earns nothing for an early prediction), capped at ±3 (beyond that the placements sit at different heptad positions and pack differently), and, where HAMP bounds are known, confined to the annotated domain.
+### What counts as a match
+
+Exact agreement after offset correction, widened only by the slide a seam measurably permits. Where two parents agree on the residues either side of a junction, several placements describe the same molecule and the boundary is not a fact about the construct, so a disagreement within that measured window is credited. The window is *directional* (a seam that can only slide later earns nothing for an early prediction), capped at ±3 (beyond that the placements sit at different heptad positions and pack differently), and, where HAMP bounds are known, confined to the annotated domain.
 
 A flat ±1 is the commoner choice in the chimera literature and is deliberately rejected: it would absorb exactly the one-residue convention differences `detect_offset` exists to expose, so a systematic off-by-one would read as 100% concordance. Pass `max_slide=0` for exact-match-only scoring, and report both arms when they disagree.
 
-For response regulators this comparison is usually **not** available: a project that cuts every regulator at one fixed residue per family cannot be scored against a per-protein alignment transfer without an independent structural criterion. Two things are checkable without ground truth — how many candidates fall in the length range a fixed cut presumes (~200–260 aa for a single-domain regulator), and how many are long multi-domain or hybrid proteins where a fixed cut severs a domain.
+For response regulators this comparison is usually unavailable: a project that cuts every regulator at one fixed residue per family cannot be scored against a per-protein alignment transfer without an independent structural criterion. Two things are checkable without ground truth: how many candidates fall in the length range a fixed cut presumes (~200–260 aa for a single-domain regulator), and how many are long multi-domain or hybrid proteins where a fixed cut severs a domain.
 
 ## The default chassis is synthetic
 
-`src/tcschimera/data/chassis.json` ships **placeholder sequences**. They exist so the tool, its tests and the worked example run out of the box, and they must not be ordered. Promoter *names* are real gene names so the example stays legible; the sequences behind them are generated, not real.
+`src/tcschimera/data/chassis.json` ships **placeholder sequences**. They exist so the tool, its tests and the worked example run out of the box, and they must not be ordered. Promoter *names* are real gene names so the example stays legible. The sequences behind them are generated.
 
 ```bash
 tcschimera design --parts parts.csv --chassis my_chassis.json --out build/
@@ -315,16 +319,16 @@ src/tcschimera/
   cli.py          command line
 ```
 
-## Caveats
+## Known limitations
 
-- The HAMP junction is heuristic without annotations, and the package says so per call. Treat an unflagged call as a hypothesis, not a result.
+- The HAMP junction is heuristic without annotations, and the package records that per call. An unflagged call is a hypothesis to test.
 - `pcr_worklist` refuses to exceed a single plate; raise `assembly.plate_format` for larger libraries.
 - Fold-change values in `crossover_definitions.json` are transcribed from published supplementary tables and attributed there. Check them against the source before relying on a specific number.
-- `register.py` scores coiled-coil character from sequence alone. It ranks candidates; it does not predict whether a seam will pack.
+- `register.py` scores coiled-coil character from sequence alone. It ranks candidates, and does not predict whether a seam will pack.
 
 ## Citing
 
-If this is useful, please cite the two papers the junctions come from (Schmidl et al. 2019 and Peruzzi et al. 2023) alongside this repository — the crossover points are their result.
+Please cite the two papers the junctions come from, Schmidl et al. 2019 and Peruzzi et al. 2023, alongside this repository. The crossover points are their result.
 
 ## License
 

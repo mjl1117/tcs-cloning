@@ -1,6 +1,6 @@
-# TCS Engineering Pipeline — Documentation
+# TCS pipeline: per-stage detail and bug record
 
-## Overview
+## What the pipeline produces
 
 This Snakemake pipeline identifies, clusters, annotates, and scores bacterial
 two-component signaling (TCS) proteins across a phylogenetically curated set of
@@ -8,8 +8,12 @@ bacterial genomes for the purpose of rational chimera engineering. It integrates
 comparative genomics, structural bioinformatics, and protein design tools into a
 single reproducible workflow.
 
-The pipeline produces ranked chimera engineering candidates validated against a
-curated set of well-characterised TCS systems. Three of those systems carry a domain swap characterized in the literature; see data/reference/well_characterized_tcs.tsv.
+The pipeline produces ranked chimera engineering candidates, checked against a
+curated set of well-characterised TCS systems in
+`data/reference/well_characterized_tcs.tsv`. Three of those systems carry a
+domain swap characterized in the literature and act as the reference points for
+ground-truth validation: NarXL (NarL DBD, Schmidl 2019; NarX HAMP crossover,
+Peruzzi 2023), EnvZ-OmpR and TorSR (OmpR and TorR DBDs, Schmidl 2019).
 
 **Core outputs:**
 
@@ -368,6 +372,8 @@ Classifies RR proteins by DBD family from DIAMOND annotation keywords:
 |---|---|
 | `known_tcs_system` | Matched system name from well_characterized_tcs.tsv |
 | `chimera_validated` | yes if a domain swap on this system was characterized in the literature |
+| `chimera_validated_part` | which part was swapped: `rr_dbd`, `hk_hamp`, or both |
+| `chimera_validation_source` | citation key: `Schmidl2019` (DBD swaps) / `Peruzzi2023` (HAMP crossovers) |
 
 Candidates are sorted: `chimera_validated=True` first, then by chimera_type,
 then cluster_size descending.
@@ -421,10 +427,12 @@ Sequence-based coiled-coil register analysis using Kyte-Doolittle hydrophobicity
 4. `coil_score` = fraction of a/d positions with hydrophobic residues (VILMFYW)
 5. `phase_confident = True` if `coil_score ≥ 0.5`
 
-**Why not DeepCoil?** DeepCoil (Ludwiczak et al. 2019) requires `numpy<1.19`,
-incompatible with Python 3.8+ on modern macOS. This implementation gives equivalent
-per-protein dominant heptad phase and coiled-coil score with full reproducibility
-and no external dependencies.
+#### DeepCoil was replaced by a sequence-based implementation
+
+DeepCoil (Ludwiczak et al. 2019) requires `numpy<1.19`, which is incompatible
+with Python 3.8+ on modern macOS. This implementation returns the same
+per-protein dominant heptad phase and coiled-coil score, reproducibly and with
+no external dependencies.
 
 Cross-check: `hamp_start_phase` (from HMMER) should agree with `dominant_phase`
 (from sequence hydrophobicity). Concordance validates the bioinformatics linker
@@ -466,8 +474,11 @@ Five automated checks against `well_characterized_tcs.tsv`:
 - `FAIL` — unmet and indicates a pipeline bug; script exits with code 1
 
 **Literature-characterized systems (`chimera_validated=yes`):**
-- **NarXL** — E. coli K-12 nitrate/nitrite sensor; NarL DBD swapped in Schmidl 2019
-- **EnvZ-OmpR** — E. coli K-12 osmolarity sensor; OmpR DBD swapped in Schmidl 2019
+- **NarXL** — E. coli K-12 nitrate/nitrite sensor. NarL DBD swapped in Schmidl
+  2019; NarX HAMP crossover is the reference junction this workflow transfers
+  (Peruzzi 2023 Fig. 4B).
+- **EnvZ-OmpR** — E. coli K-12 osmolarity sensor; OmpR DBD swapped in Schmidl 2019.
+- **TorSR** — E. coli K-12 TMAO sensor; TorR DBD swapped in Schmidl 2019.
 
 ### Stage 18: RFDiffusion Linker Design (`rfdiffusion.smk`)
 
@@ -604,7 +615,7 @@ swap chimeras without requiring solved structures. **The score is `excess`, not
 recommendation: it says which position is distinctive for a given pair, and says nothing about
 whether that pair is worth building.
 
-**The score.**
+#### How the score is computed
 
 ```
 excess = three_di_match - shuffled_baseline
@@ -629,12 +640,16 @@ The plateau existed because the junction is placed by snapping to the conserved 
 and agree whoever the partner is. 14% of window positions have a baseline ≥ 0.98; their mean
 excess is −0.0035, correctly worthless now and top-ranked before.
 
-**Method:** ProstT5 (Rostlab/ProstT5, Heinzinger 2023) encodes each amino acid residue as a
+#### Method
+
+ProstT5 (Rostlab/ProstT5, Heinzinger 2023) encodes each amino acid residue as a
 3Di structural alphabet token (the same 20-token alphabet used by Foldseek). Positions where
 the 3Di token is identical between the donor and chassis HK were taken to represent
 structurally similar local environments — low-disruption crossover points.
 
-**What this stage actually measures.** Validated against its own nulls on 2026-12-04 by
+#### Agreement measured against the stage's own nulls
+
+Validated on 2026-12-04 by
 `scripts/validate_prostt5_discrimination.py` (50 pairs, 56 parents, 26,766 residues; re-run it
 rather than trusting these figures):
 
@@ -649,17 +664,19 @@ rather than trusting these figures):
 | agreeing positions that are v–v (both helical) | 62.8% |
 | Spearman ρ with `junction_identity` | 0.215 |
 
-**What the excess does not fix.** It corrects *within-pair* ranking. It does **not** improve
-*between-pair* discrimination, and the two must not be conflated:
+#### Between-pair discrimination is unchanged
+
+The excess corrects within-pair ranking. Between-pair discrimination stays
+where it was, and the two are separate quantities:
 
 | scored on | AUC, screen-selected pairs vs shuffled | 95% CI |
 |---|---|---|
 | `three_di_match` window mean | 0.643 | [0.554, 0.726] |
 | `excess` window mean | 0.672 | [0.589, 0.751] |
 
-The CIs overlap across most of their range, on 50 real pairs. Read that as *no demonstrated
-improvement* rather than as an improvement — the excess is not a shown-better pair-level filter.
-Nothing in this stage says a pair is worth building.
+The CIs overlap across most of their range on 50 real pairs, so no improvement
+in between-pair discrimination is demonstrated. Nothing in this stage indicates
+whether a pair is worth building.
 
 Two further properties worth knowing:
 
@@ -670,7 +687,9 @@ Two further properties worth knowing:
    `junction_identity`, −0.008 with `sensor_identity`, −0.124 with `motif_score`), so whatever
    it carries is at least its own.
 
-**Read the ranking with this in mind.** The excess is largest in the flanks — mean +0.0520
+#### Where the excess is largest
+
+The excess is largest in the flanks: mean +0.0520
 within ±3, +0.0567 at 4…9, +0.0909 beyond ±10 — and the top-ranked positions sit 13–18 residues
 from the called junction. That is the score working as defined: those are the positions where
 this pair agrees and the crowd does not. But it points *away* from the one boundary with
@@ -711,7 +730,7 @@ and uses residue-residue contact maps from solved or AF2-predicted structures. P
 here as a no-structure alternative. When AF2 structures become available, replace with SCHEMA.
 
 **Model:** Rostlab/ProstT5 (~11 GB per weight format, downloaded once from HuggingFace; the
-cache holds ~14 GB). It is a ProtT5-XL derivative at 2.82 B parameters, not a small model.
+cache holds ~14 GB). It is a ProtT5-XL derivative at 2.82 B parameters.
 `prostt5_device` defaults to `auto`, which prefers MPS, then CUDA, then CPU; ~22 min for
 27,000 residues at `num_beams=3` on an M-series GPU. A generated 3Di string is not guaranteed
 to match its input length, and every downstream index is a residue number, so proteins whose
@@ -807,7 +826,7 @@ AlphaFold3 protein-DNA complex prediction.
 
 ---
 
-## Key Bug Fixes and Design Decisions
+## Bug record
 
 ### Bug 1: HK Classifier Contamination (Critical)
 
@@ -1159,7 +1178,7 @@ After each pipeline run, check `results/validation/validation_summary.txt`.
 
 ---
 
-## Literature Basis for Chimera Design
+## Papers the design rules come from
 
 ### Laub & Goulian 2007 (Annu Rev Genet) / Capra & Laub 2012 (Cell)
 Specificity co-evolution between HK and cognate RR. Framework for understanding

@@ -45,9 +45,8 @@ does **not** improve *between-pair* discrimination. Measured by
   * AUC separating screen-selected pairs from arbitrary ones, scoring on the
     window mean: raw match 0.643, 95% CI [0.554, 0.726]; excess 0.672, 95% CI
     [0.589, 0.751]. The CIs overlap across most of their range, on 50 real
-    pairs. Read that as "no demonstrated improvement", not as an improvement:
-    the excess is not a shown-better pair-level filter, and nothing here says
-    a pair is worth building.
+    pairs, so no improvement in between-pair discrimination is demonstrated.
+    Nothing here indicates whether a pair is worth building.
   * 62.8% of agreeing positions are v-v, i.e. both residues helical. Much of
     the raw agreement is "both are in a helix".
   * Not redundant with the screen's own criteria (Spearman rho 0.215 with

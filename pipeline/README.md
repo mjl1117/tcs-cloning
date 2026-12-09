@@ -112,18 +112,20 @@ never fire; and generation was stochastic, so the ranking was not reproducible.
 `scripts/test_find_prostt5_crossovers.py` covers everything in it that does not
 need the model.
 
-**The model call itself has not been executed here.** The AA→3Di path follows
+#### The model call has not been executed here
+
+The AA→3Di path follows
 the usage the model card documents (`AutoModelForSeq2SeqLM`, the `<AA2fold>`
 prefix, `generate()`, space-stripped decode), and everything in the script that
 does not need the model is covered by the tests above. What is *not* confirmed
 against a real run: that generated 3Di strings come back the same length as
 their inputs, and that beam search makes the output reproducible in practice.
 The script rejects and names any sequence that fails the length check rather
-than indexing past it, so the untested path fails loudly rather than silently —
-but treat the first real run as a check, not a formality.
+than indexing past it, so the untested path raises instead of producing a wrong
+result. Treat the first real run as a check.
 
-ProstT5 is a ProtT5-XL derivative: roughly 11 GB per weight format, not the
-~2 GB the previous docstring claimed. Pass `use_safetensors=True` if you want
+ProstT5 is a ProtT5-XL derivative at roughly 11 GB per weight format. An
+earlier docstring here gave ~2 GB, which was wrong. Pass `use_safetensors=True` if you want
 to avoid fetching a second copy in another format.
 
 It remains the weakest stage in the workflow, by its own design: a binary

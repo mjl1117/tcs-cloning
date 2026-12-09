@@ -44,8 +44,8 @@ chassis:
 
 Key names are yours. `cassette`, `reporter` and `default_promoter` resolve
 automatically when the file defines exactly one candidate, so your own naming
-needs no adaptation. An **ambiguous** group is an error rather than a guess —
-silently picking the wrong cassette would change every template in the run.
+needs no adaptation. An **ambiguous** group raises an error, because
+picking the wrong cassette would change every template in the run.
 
 Keep a real chassis **out of the repository**. `.gitignore` already excludes
 `chassis.local.json`, `chassis_private.json` and `*.local.json`, along with

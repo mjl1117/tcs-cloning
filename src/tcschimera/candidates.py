@@ -35,11 +35,11 @@ window is partly re-measuring overall homology — which works *against* the
 screen, since a useful partner is by definition divergent in its sensor. Hence
 :data:`WINDOW` defaults to 10.
 
-Two things this is not. It is not a strong predictor: AUC 0.57 is weak, and
-even the best metric here reaches only 0.67. And the figure the earlier screen
-cited for the window — NarX/CusS at ~50%, against 27% for the full HAMP hit —
-does not reproduce; it measures 26.1% at w=10 by two independent
-implementations of the identity calculation, which agree.
+Two limits on the ranking. It is a weak predictor: AUC 0.57, and even the best
+metric here reaches only 0.67. And the figure the earlier screen cited for the
+window, NarX/CusS at ~50% against 27% for the full HAMP hit, does not
+reproduce; it measures 26.1% at w=10 by two independent implementations of the
+identity calculation, which agree.
 
 Caveats on the validation, which matter for how much weight it carries: the
 labels are proxies, since a *narX homologue* from another organism is not
