@@ -1,6 +1,6 @@
 # tcschimera
 
-[![CI](https://github.com/mjl1117/tcschimera/actions/workflows/ci.yml/badge.svg)](https://github.com/mjl1117/tcschimera/actions/workflows/ci.yml)
+[![CI](https://github.com/mjl1117/tcs-cloning/actions/workflows/ci.yml/badge.svg)](https://github.com/mjl1117/tcs-cloning/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Bacteria sense their surroundings with two-component systems: one protein detects a signal, its partner switches genes on in response. Replacing the detecting half makes the pair a sensor for a different molecule, provided the two halves are joined at the right residue. This package locates that residue.
@@ -24,8 +24,8 @@ This package does three things about that:
 ## Install
 
 ```bash
-git clone https://github.com/mjl1117/tcschimera.git
-cd tcschimera
+git clone https://github.com/mjl1117/tcs-cloning.git
+cd tcs-cloning
 pip install -e .
 ```
 

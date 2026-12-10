@@ -41,8 +41,8 @@ dev = ["pyyaml>=6,<7", "pytest>=7,<9"]
 tcschimera = "tcschimera.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/mjl1117/tcschimera"
-Issues = "https://github.com/mjl1117/tcschimera/issues"
+Homepage = "https://github.com/mjl1117/tcs-cloning"
+Issues = "https://github.com/mjl1117/tcs-cloning/issues"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
